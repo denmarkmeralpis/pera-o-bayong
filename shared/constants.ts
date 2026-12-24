@@ -13,6 +13,17 @@ export const MAX_BAYONGS = 10;
 export const MAX_OFFER = 10_000_000;
 export const DEFAULT_PIN = '1225';
 
+/** Letters and digits used in game codes (no 0/O or 1/I/L, which look alike on a TV). */
+export const GAME_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const GAME_CODE_LENGTH = 4;
+const GAME_CODE_PATTERN = new RegExp(`^[${GAME_CODE_ALPHABET}]{${GAME_CODE_LENGTH}}$`);
+
+/** Upper-cases and validates a game code. Returns null when it can't be one. */
+export function parseGameCode(value: unknown): string | null {
+  const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return GAME_CODE_PATTERN.test(code) ? code : null;
+}
+
 export const CATEGORY_META: Record<
   PrizeCategory,
   { label: string; tagalog: string; color: string; text: string }

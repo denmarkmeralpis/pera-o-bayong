@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ActionResult, HostAction, HostState } from '../../shared/types';
 import Bayong from '../components/Bayong';
+import GameMissing from '../components/GameMissing';
 import LoadingScreen from '../components/LoadingScreen';
-import { useHostConnection, type HostStatus } from '../lib/connection';
+import { gameExists, useHostConnection, type HostStatus } from '../lib/connection';
 import { getStoredPin, storePin } from '../lib/pin';
 import { useShortcuts, type ShortcutContext } from '../lib/shortcuts';
 import { sound } from '../lib/sound';
@@ -33,7 +34,17 @@ export function useHost() {
 
 // ---------------------------------------------------------------------------
 
-function Login({ status, lockSeconds, onSubmit }: { status: HostStatus; lockSeconds: number; onSubmit: (pin: string) => void }) {
+function Login({
+  code,
+  status,
+  lockSeconds,
+  onSubmit,
+}: {
+  code: string;
+  status: HostStatus;
+  lockSeconds: number;
+  onSubmit: (pin: string) => void;
+}) {
   const [pin, setPin] = useState('');
   const press = (d: string) => setPin((p) => (p + d).slice(0, 8));
   const error =
@@ -44,7 +55,13 @@ function Login({ status, lockSeconds, onSubmit }: { status: HostStatus; lockSeco
         <Bayong width={110} number={1} glow />
       </div>
       <h1 className="mt-4 text-center font-display text-4xl gold-fill">PERA O BAYONG?</h1>
-      <p className="mb-6 text-sm font-bold uppercase tracking-[0.3em] text-white/60">Host controller</p>
+      <p className="text-sm font-bold uppercase tracking-[0.3em] text-white/60">Host controller</p>
+      <p className="mb-6 mt-1 text-sm text-white/60">
+        Game <b className="font-mono text-lg tracking-widest text-gold-200">{code}</b> ·{' '}
+        <a href="/" className="underline">
+          change
+        </a>
+      </p>
       <form
         className="w-full max-w-xs"
         onSubmit={(e) => {
@@ -80,7 +97,7 @@ function Login({ status, lockSeconds, onSubmit }: { status: HostStatus; lockSeco
           onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
         />
       </form>
-      <p className="mt-6 max-w-xs text-center text-xs text-white/40">The PIN is shown in the terminal where the game was started (default 1225).</p>
+      <p className="mt-6 max-w-xs text-center text-xs text-white/40">Use the PIN chosen when this game was created. The server also prints it in its terminal when it starts.</p>
     </div>
   );
 }
@@ -200,6 +217,9 @@ function HostShell({
                 />
                 {status === 'connected' ? 'Live' : 'Reconnecting…'}
                 <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold text-gold-200">{PHASE_LABEL[g.phase]}</span>
+                <span title="Game code" className="font-mono font-bold tracking-wider text-gold-200">
+                  {state.code}
+                </span>
                 <span title="TV displays connected">📺 {state.connections.displays}</span>
               </div>
             </div>
@@ -289,17 +309,27 @@ function HostShell({
 
 // ---------------------------------------------------------------------------
 
-export default function HostApp() {
-  const [pin, setPin] = useState<string | null>(() => getStoredPin());
-  const conn = useHostConnection(pin);
+export default function HostApp({ code }: { code: string }) {
+  const [pin, setPin] = useState<string | null>(() => getStoredPin(code));
+  const conn = useHostConnection(code, pin);
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     document.title = 'Host · Pera o Bayong?';
   }, []);
 
+  // Without a PIN there is no connection yet that could tell us the game is gone.
+  useEffect(() => {
+    gameExists(code)
+      .then((ok) => setMissing(!ok))
+      .catch(() => {});
+  }, [code]);
+
+  if (missing || conn.status === 'missing') return <GameMissing code={code} />;
   if (!pin || conn.status === 'denied' || conn.status === 'locked') {
     return (
       <Login
+        code={code}
         status={conn.status}
         lockSeconds={conn.lockSeconds}
         onSubmit={(p) => {
@@ -326,7 +356,7 @@ export default function HostApp() {
           setPin(p);
         }}
         logout={() => {
-          storePin(null);
+          storePin(code, null);
           setPin(null);
         }}
       />

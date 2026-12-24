@@ -8,7 +8,9 @@ import type { GameState, PersistedState, Prize, Settings } from '../shared/types
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT_DIR, 'data');
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
-export const STATE_FILE = path.join(DATA_DIR, 'state.json');
+export const GAMES_DIR = path.join(DATA_DIR, 'games');
+/** Where versions before multi-game support kept their only game. */
+export const LEGACY_STATE_FILE = path.join(DATA_DIR, 'state.json');
 
 export function newId(prefix = ''): string {
   return prefix + crypto.randomBytes(6).toString('hex');
@@ -63,53 +65,68 @@ function normalize(raw: Partial<PersistedState>): PersistedState {
   return { version: 1, settings, prizes, game };
 }
 
-export function loadState(): { state: PersistedState; restored: boolean } {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+/** Reads one saved game. An unreadable file is backed up and replaced by a fresh game. */
+export function readState(file: string): PersistedState {
   try {
-    if (fs.existsSync(STATE_FILE)) {
-      const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<PersistedState>;
-      return { state: normalize(raw), restored: true };
-    }
+    return normalize(JSON.parse(fs.readFileSync(file, 'utf8')) as Partial<PersistedState>);
   } catch (err) {
-    const backup = STATE_FILE + '.corrupt-' + Date.now();
+    const backup = file + '.corrupt-' + Date.now();
     try {
-      fs.copyFileSync(STATE_FILE, backup);
+      fs.copyFileSync(file, backup);
     } catch {
       /* ignore */
     }
-    console.warn(`⚠️  Could not read ${STATE_FILE} (${(err as Error).message}). Starting fresh; old file kept at ${backup}`);
-  }
-  return { state: defaultState(), restored: false };
-}
-
-let pending: NodeJS.Timeout | null = null;
-let latest: PersistedState | null = null;
-
-function writeNow() {
-  if (!latest) return;
-  const tmp = STATE_FILE + '.tmp';
-  try {
-    fs.writeFileSync(tmp, JSON.stringify(latest, null, 2));
-    fs.renameSync(tmp, STATE_FILE);
-  } catch (err) {
-    console.error('Failed to save game state:', (err as Error).message);
+    console.warn(`⚠️  Could not read ${file} (${(err as Error).message}). Starting fresh; old file kept at ${backup}`);
+    return defaultState();
   }
 }
 
-/** Debounced, atomic save. */
-export function saveState(state: PersistedState) {
-  latest = state;
-  if (pending) return;
-  pending = setTimeout(() => {
-    pending = null;
-    writeNow();
-  }, 150);
-}
+/** Debounced, atomic saving of one game to its own file. */
+export class GameStore {
+  private pending: NodeJS.Timeout | null = null;
+  private latest: PersistedState | null = null;
+  private removed = false;
 
-export function flushState() {
-  if (pending) {
-    clearTimeout(pending);
-    pending = null;
+  constructor(private readonly file: string) {}
+
+  save(state: PersistedState) {
+    if (this.removed) return;
+    this.latest = state;
+    if (this.pending) return;
+    this.pending = setTimeout(() => {
+      this.pending = null;
+      this.write();
+    }, 150);
   }
-  writeNow();
+
+  /** Writes now. Returns false if the file could not be written. */
+  flush(): boolean {
+    this.cancelPending();
+    return this.write();
+  }
+
+  remove() {
+    this.cancelPending();
+    this.removed = true;
+    this.latest = null;
+    fs.rmSync(this.file, { force: true });
+  }
+
+  private cancelPending() {
+    if (this.pending) clearTimeout(this.pending);
+    this.pending = null;
+  }
+
+  private write(): boolean {
+    if (!this.latest) return true;
+    const tmp = this.file + '.tmp';
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(this.latest, null, 2));
+      fs.renameSync(tmp, this.file);
+      return true;
+    } catch (err) {
+      console.error('Failed to save game state:', (err as Error).message);
+      return false;
+    }
+  }
 }

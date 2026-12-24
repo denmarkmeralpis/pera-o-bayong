@@ -181,16 +181,24 @@ export interface PersistedState {
   game: GameState;
 }
 
-export interface NetworkInfo {
+export interface ServerInfo {
   port: number;
   addresses: string[];
   primary: string;
+  /** Page for creating or joining a game. */
+  homeUrl: string;
+}
+
+/** Server info plus the links of one game. */
+export interface NetworkInfo extends ServerInfo {
   hostUrl: string;
   displayUrl: string;
 }
 
 /** Full state, only ever sent to authenticated host controllers. */
 export interface HostState {
+  /** Code of the game this controller belongs to. */
+  code: string;
   serverTime: number;
   settings: Settings;
   prizes: Prize[];

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { HostAction, PublicState } from '../../shared/types';
+import GameMissing from '../components/GameMissing';
 import { fxBus } from '../lib/bus';
 import { useHostConnection, usePublicState } from '../lib/connection';
 import { getStoredPin, storePin } from '../lib/pin';
@@ -72,10 +73,10 @@ function toggleFullscreen() {
 
 type Prompt = { kind: 'name' } | { kind: 'offer' } | null;
 
-export default function DisplayApp() {
-  const { state, connected } = usePublicState(playHostFx);
-  const [operatorPin, setOperatorPin] = useState<string | null>(() => getStoredPin());
-  const operator = useHostConnection(operatorPin);
+export default function DisplayApp({ code }: { code: string }) {
+  const { state, connected, missing } = usePublicState(code, playHostFx);
+  const [operatorPin, setOperatorPin] = useState<string | null>(() => getStoredPin(code));
+  const operator = useHostConnection(code, operatorPin);
   const isOperator = operator.status === 'connected';
   const [help, setHelp] = useState(false);
   const [prompt, setPrompt] = useState<Prompt>(null);
@@ -163,7 +164,7 @@ export default function DisplayApp() {
   if (state) {
     if (state.phase === 'welcome' || !round) {
       sceneKey = 'welcome';
-      scene = <Welcome eventTitle={state.eventTitle} familyName={state.familyName} showJoin={!state.hostConnected} />;
+      scene = <Welcome code={code} eventTitle={state.eventTitle} familyName={state.familyName} showJoin={!state.hostConnected} />;
     } else if (state.phase === 'intro') {
       sceneKey = `intro-${round.id}`;
       scene = <Intro name={round.contestant} number={round.number} />;
@@ -189,6 +190,7 @@ export default function DisplayApp() {
     lastRoundId.current = id;
   }, [state]);
 
+  if (missing) return <GameMissing code={code} />;
   return (
     <Stage className={idle ? 'hide-cursor' : ''}>
       <div className="absolute inset-0" onClick={firstInteraction} onDoubleClick={toggleFullscreen}>
@@ -257,11 +259,11 @@ export default function DisplayApp() {
               status={operator.status}
               onClose={() => setHelp(false)}
               onPin={(pin) => {
-                storePin(pin);
+                storePin(code, pin);
                 setOperatorPin(pin);
               }}
               onLogout={() => {
-                storePin(null);
+                storePin(code, null);
                 setOperatorPin(null);
               }}
             />

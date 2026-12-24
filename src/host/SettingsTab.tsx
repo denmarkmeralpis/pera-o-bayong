@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SOUND_LABELS } from '../../shared/constants';
 import { SOUND_KEYS, type SoundKey } from '../../shared/types';
-import { uploadFile } from '../lib/connection';
+import { deleteGame, uploadFile } from '../lib/connection';
 import { SHORTCUT_HELP } from '../lib/shortcuts';
 import { sound } from '../lib/sound';
 import { useHost } from './HostApp';
@@ -90,13 +90,18 @@ function ConnectInfo() {
   const [qr, setQr] = useState<{ hostQr: string; displayQr: string } | null>(null);
   const n = state.network;
   useEffect(() => {
-    fetch('/api/join')
+    fetch(`/api/join/${state.code}`)
       .then((r) => r.json())
       .then(setQr)
       .catch(() => {});
-  }, [n.hostUrl]);
+  }, [state.code, n.hostUrl]);
   return (
     <Card title="📡 Connect devices">
+      <div className="mb-3 rounded-xl bg-black/20 p-3 text-center">
+        <div className="text-xs font-bold uppercase tracking-wider text-gold-200/80">Game code</div>
+        <div className="font-mono text-4xl font-bold tracking-[0.3em] text-gold-300">{state.code}</div>
+        <div className="mt-1 break-words text-xs text-white/50">Open {n.homeUrl} on any device and type this code.</div>
+      </div>
       <div className="grid grid-cols-2 gap-3 text-center text-xs">
         <div>
           {qr && <img src={qr.hostQr} alt="Host QR" className="mx-auto w-full max-w-40 rounded-xl" />}
@@ -111,7 +116,7 @@ function ConnectInfo() {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/50">
         <span>📺 {state.connections.displays} display(s) · 📱 {state.connections.hosts} controller(s)</span>
-        <a href="/display" target="_blank" rel="noreferrer" className="ml-auto rounded-xl bg-white/10 px-3 py-2 font-bold text-white">
+        <a href={`/display/${state.code}`} target="_blank" rel="noreferrer" className="ml-auto rounded-xl bg-white/10 px-3 py-2 font-bold text-white">
           Open TV display ↗
         </a>
       </div>
@@ -173,7 +178,7 @@ function SoundRow({ k }: { k: SoundKey }) {
           if (!file) return;
           setBusy(true);
           try {
-            const url = await uploadFile(file, pin);
+            const url = await uploadFile(file, state.code, pin);
             await setCustom(url);
           } catch (err) {
             ui.toast((err as Error).message);
@@ -248,7 +253,7 @@ function Shortcuts() {
 }
 
 function DangerZone({ logout }: { logout: () => void }) {
-  const { state, act } = useHost();
+  const { state, act, pin } = useHost();
   const ui = useUi();
   return (
     <Card title="⚠️ Reset">
@@ -276,6 +281,26 @@ function DangerZone({ logout }: { logout: () => void }) {
           }}
         >
           🧨 Reset entire game
+        </Btn>
+        <Btn
+          tone="red"
+          onClick={async () => {
+            const ok = await ui.confirm({
+              title: `Delete game ${state.code}?`,
+              body: 'Deletes this game for everyone: prizes, settings, history and uploaded files. This can’t be undone.',
+              confirm: 'Delete game',
+              tone: 'red',
+            });
+            if (!ok) return;
+            try {
+              await deleteGame(state.code, pin);
+              window.location.assign('/');
+            } catch (err) {
+              ui.toast((err as Error).message);
+            }
+          }}
+        >
+          🗑️ Delete this game
         </Btn>
         <Btn tone="ghost" onClick={logout}>
           Log out of this controller

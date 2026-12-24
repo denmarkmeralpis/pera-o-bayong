@@ -29,7 +29,7 @@ import {
   type Settings,
   type SoundKey,
 } from '../shared/types';
-import { freshGame, newId, samplePrizes, saveState } from './persistence';
+import { freshGame, newId, samplePrizes } from './persistence';
 
 class GameError extends Error {}
 
@@ -78,6 +78,7 @@ function validUrl(value: unknown): string | null {
 }
 
 export interface EngineHooks {
+  onSave: (state: PersistedState) => void;
   onChange: () => void;
   onFx: (fx: FxEvent) => void;
 }
@@ -108,6 +109,12 @@ export class GameEngine {
     return { available: !!top, label: top?.label ?? null, depth: this.undoStack.length };
   }
 
+  /** Stops all timers. Call when the game is deleted. */
+  dispose() {
+    this.clearRevealTimer();
+    this.clearCountdownTimer();
+  }
+
   // ------------------------------------------------------------------
   // Dispatch
   // ------------------------------------------------------------------
@@ -128,7 +135,7 @@ export class GameEngine {
   }
 
   private commit() {
-    saveState(this.state);
+    this.hooks.onSave(this.state);
     this.hooks.onChange();
   }
 

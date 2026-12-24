@@ -11,7 +11,7 @@ type Draft = Omit<Prize, 'id'> & { id?: string };
 const EMPTY: Draft = { name: '', value: 0, category: 'regular', image: null, message: '', active: true };
 
 function PrizeForm({ initial, onClose }: { initial: Draft; onClose: () => void }) {
-  const { act, pin } = useHost();
+  const { state, act, pin } = useHost();
   const ui = useUi();
   const [d, setD] = useState<Draft>(initial);
   const [valueText, setValueText] = useState(String(initial.value));
@@ -23,7 +23,7 @@ function PrizeForm({ initial, onClose }: { initial: Draft; onClose: () => void }
     if (!file) return;
     setUploading(true);
     try {
-      const url = await uploadFile(file, pin);
+      const url = await uploadFile(file, state.code, pin);
       set('image', url);
     } catch (err) {
       ui.toast((err as Error).message);

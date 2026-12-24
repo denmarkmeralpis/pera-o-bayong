@@ -1,18 +1,22 @@
 /**
- * End-to-end smoke test: plays a full round against a running server, as the
- * host controller and as a TV display, and checks that the display never
- * receives prize contents before they are revealed.
+ * End-to-end smoke test against a running server. It creates its own temporary
+ * games, plays a full round in one of them as host and TV, and checks that
+ *  - the TV never receives prize contents before they are revealed
+ *  - the other games are not affected in any way
+ * The temporary games are deleted at the end; existing games are not touched.
  *
  *   npm run dev            (in one terminal)
- *   npm run smoke          (in another)  — or: GAME_URL=http://localhost:3000 HOST_PIN=1225 npm run smoke
- *
- * WARNING: this resets the game history on the server it talks to.
+ *   npm run smoke          (in another)  — or: GAME_URL=http://localhost:3000 npm run smoke
  */
-import { io } from 'socket.io-client';
-import type { ActionResult, HostAction, HostState, PublicState } from '../shared/types';
+import { io, type Socket } from 'socket.io-client';
+import type { ActionResult, FxEvent, HostAction, HostState, PublicState } from '../shared/types';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:3000';
-const PIN = process.env.HOST_PIN ?? '1225';
+const PIN = '2468';
+const OTHER_PIN = '1357';
+
+/** Temporary games created by this run, with their PINs. */
+const created = new Map<string, string>();
 
 let failures = 0;
 function check(cond: unknown, msg: string) {
@@ -25,20 +29,84 @@ function check(cond: unknown, msg: string) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+async function createGame(familyName: string, pin: string) {
+  const res = await fetch(`${URL}/api/games`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ familyName, pin }),
+  });
+  const data = (await res.json()) as { code?: string; error?: string };
+  if (data.code) created.set(data.code, pin);
+  return { status: res.status, code: data.code ?? '', error: data.error };
+}
+
+async function deleteGame(code: string, pin: string) {
+  const res = await fetch(`${URL}/api/games/${code}`, { method: 'DELETE', headers: { 'x-host-pin': pin } });
+  if (res.ok) created.delete(code);
+  return res.status;
+}
+
+async function upload(code: string, pin: string) {
+  const form = new FormData();
+  form.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }), 'test.svg');
+  const res = await fetch(`${URL}/api/games/${code}/upload`, { method: 'POST', body: form, headers: { 'x-host-pin': pin } });
+  const data = (await res.json()) as { url?: string };
+  return { status: res.status, url: data.url ?? '' };
+}
+
+const openHost = (game: string, pin: string) => io(`${URL}/host`, { auth: { game, pin }, transports: ['websocket'], forceNew: true });
+const openDisplay = (game: string) => io(URL, { auth: { game }, transports: ['websocket'], forceNew: true });
+
+/** Tries to connect once and reports 'connected' or the server's error. */
+async function tryConnect(socket: Socket): Promise<string> {
+  const result = await new Promise<string>((resolve) => {
+    socket.on('connect', () => resolve('connected'));
+    socket.on('connect_error', (e) => resolve(e.message));
+  });
+  socket.close();
+  return result;
+}
+
 async function main() {
   console.log(`Smoke test against ${URL}\n`);
+
+  console.log('Creating games');
+  const a = await createGame('Pamilya A', PIN);
+  const b = await createGame('Pamilya B', OTHER_PIN);
+  const locked = await createGame('Pamilya C', PIN);
+  check(a.status === 201 && b.status === 201 && locked.status === 201, `created games ${a.code}, ${b.code} and ${locked.code}`);
+  const badPin = await createGame('No PIN', '12');
+  check(badPin.status === 400 && !badPin.code, `a bad PIN can't create a game (${badPin.error})`);
+  check((await fetch(`${URL}/api/join/${a.code.toLowerCase()}`)).ok, 'codes also work in lower case');
+
   const displayStates: PublicState[] = [];
   let hostState: HostState | null = null;
-
-  const display = io(URL, { transports: ['websocket'] });
+  const display = openDisplay(a.code);
   display.on('state', (s: PublicState) => displayStates.push(s));
-  const host = io(`${URL}/host`, { auth: { pin: PIN }, transports: ['websocket'] });
+  const host = openHost(a.code, PIN);
   host.on('hostState', (s: HostState) => (hostState = s));
 
-  await new Promise<void>((resolve, reject) => {
-    host.on('connect', () => resolve());
-    host.on('connect_error', (e) => reject(e));
-  });
+  // Game B stays open and idle the whole time: nothing from game A may reach it.
+  const otherPublic: PublicState[] = [];
+  const otherHostStates: HostState[] = [];
+  const otherFx: FxEvent[] = [];
+  const aFx: FxEvent[] = [];
+  display.on('fx', (fx: FxEvent) => aFx.push(fx));
+  const otherDisplay = openDisplay(b.code);
+  otherDisplay.on('state', (s: PublicState) => otherPublic.push(s));
+  otherDisplay.on('fx', (fx: FxEvent) => otherFx.push(fx));
+  const otherHost = openHost(b.code, OTHER_PIN);
+  otherHost.on('hostState', (s: HostState) => otherHostStates.push(s));
+
+  await Promise.all(
+    [host, otherHost, display, otherDisplay].map(
+      (socket) =>
+        new Promise<void>((resolve, reject) => {
+          socket.on('connect', () => resolve());
+          socket.on('connect_error', (e) => reject(e));
+        }),
+    ),
+  );
   await sleep(300);
 
   const send = (action: HostAction) =>
@@ -54,21 +122,31 @@ async function main() {
   };
 
   console.log('Authentication');
-  const bad = io(`${URL}/host`, { auth: { pin: '0000' }, transports: ['websocket'], reconnection: false });
-  const badResult = await new Promise<string>((resolve) => {
-    bad.on('connect', () => resolve('connected'));
-    bad.on('connect_error', (e) => resolve(e.message));
-  });
-  bad.close();
-  check(badResult === 'INVALID_PIN' || badResult.startsWith('LOCKED'), `wrong PIN is rejected (${badResult})`);
-  check(!!hostState, 'host receives full state');
+  const badResult = await tryConnect(openHost(a.code, '0000'));
+  check(badResult === 'INVALID_PIN', `wrong PIN is rejected (${badResult})`);
+  check((await tryConnect(openHost(b.code, PIN))) === 'INVALID_PIN', "game A's PIN is rejected on game B");
+  check((await tryConnect(openHost('ZZZZZ', PIN))) === 'GAME_NOT_FOUND', 'host: unknown game is refused');
+  check((await tryConnect(openDisplay('../state'))) === 'GAME_NOT_FOUND', 'TV: unknown game is refused');
+  for (let i = 0; i < 5; i++) await tryConnect(openHost(locked.code, '0000'));
+  check((await tryConnect(openHost(locked.code, PIN))).startsWith('LOCKED:'), 'five wrong PINs lock a game');
+  check((await tryConnect(openHost(a.code, PIN))) === 'connected', 'other games are not locked');
+  check(hostState!.code === a.code && hostState!.settings.familyName === 'Pamilya A', 'host receives the full state of its own game');
+  check(hostState!.connections.hosts === 1 && hostState!.connections.displays === 1, 'only its own devices are counted');
+
+  console.log('\nUploads');
+  check((await upload(a.code, OTHER_PIN)).status === 401, "another game's PIN can't upload");
+  const file = await upload(a.code, PIN);
+  check(file.status === 200 && (await fetch(URL + file.url)).ok, `the right PIN can (${file.url})`);
+
+  await sleep(200);
+  const otherBefore = { public: otherPublic.length, host: otherHostStates.length };
 
   console.log('\nRound setup');
-  check((await send({ type: 'game:reset' })).ok, 'reset game');
   check((await send({ type: 'settings:update', patch: { bayongCount: 4, assignmentMode: 'random' } })).ok, 'set 4 bayongs');
   check(!(await send({ type: 'decision:propose', choice: 'pera' })).ok, 'cannot decide before a round exists');
   check((await send({ type: 'round:new', contestant: 'Tita Marites' })).ok, 'new contestant');
   await waitFor(() => latest()?.phase === 'intro');
+  await send({ type: 'fx', fx: 'confetti' });
   check(latest()?.round?.contestant === 'Tita Marites', 'display shows contestant');
   check(latest()?.round?.slots.length === 4, 'display has 4 bayongs');
   const secret = hostState!.game.round!.slots.map((s) => s.prize);
@@ -146,16 +224,51 @@ async function main() {
   }
   check(leaks === 0, `${displayStates.length} display updates, ${leaks} leaks`);
 
-  check((await send({ type: 'game:reset' })).ok, 'reset game (clean up)');
-  check((await send({ type: 'settings:update', patch: { bayongCount: 3 } })).ok, 'restore 3 bayongs');
+  console.log('\nThe other game');
+  check(aFx.length === 1 && otherFx.length === 0, 'effects only play on their own TV');
+  check(
+    otherPublic.length === otherBefore.public && otherHostStates.length === otherBefore.host,
+    'no updates arrived while game A was played',
+  );
+  const other = otherHostStates[otherHostStates.length - 1];
+  check(other.game.phase === 'welcome' && other.game.round === null && other.game.history.length === 0, 'its state is unchanged');
+
+  console.log('\nDeleting a game');
+  let hostTold = false;
+  let displayTold = false;
+  host.on('game:deleted', () => (hostTold = true));
+  display.on('game:deleted', () => (displayTold = true));
+  check((await deleteGame(a.code, OTHER_PIN)) === 401, "another game's PIN can't delete it");
+  check((await deleteGame(a.code, PIN)) === 200, 'the right PIN can');
+  await waitFor(() => hostTold && displayTold && !host.connected && !display.connected, 3000);
+  check(hostTold && displayTold && !host.connected && !display.connected, 'its host and TV are told and disconnected');
+  check((await fetch(`${URL}/api/join/${a.code}`)).status === 404, 'its links stop working');
+  check((await fetch(URL + file.url)).status !== 200 || !(await fetch(URL + file.url)).headers.get('content-type')?.includes('svg'), 'its uploads are gone');
+  check(otherHost.connected && otherDisplay.connected, 'the other game keeps running');
 
   display.close();
   host.close();
-  console.log(failures === 0 ? '\n🎉 All checks passed.' : `\n❌ ${failures} check(s) failed.`);
-  process.exit(failures === 0 ? 0 : 1);
+  otherDisplay.close();
+  otherHost.close();
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+/** The locked game can only be deleted once its PIN lock has run out. */
+async function cleanUp() {
+  const until = Date.now() + 25_000;
+  while (created.size > 0 && Date.now() < until) {
+    for (const [code, pin] of created) await deleteGame(code, pin);
+    if (created.size > 0) await sleep(1000);
+  }
+  check(created.size === 0, 'temporary games deleted');
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    failures++;
+  })
+  .then(cleanUp)
+  .then(() => {
+    console.log(failures === 0 ? '\n🎉 All checks passed.' : `\n❌ ${failures} check(s) failed.`);
+    process.exit(failures === 0 ? 0 : 1);
+  });

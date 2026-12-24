@@ -1,6 +1,5 @@
 import type {
   HostState,
-  NetworkInfo,
   PersistedState,
   Prize,
   PublicPrize,
@@ -66,7 +65,7 @@ export function toPublic(state: PersistedState, hostConnected: boolean): PublicS
 
 export function toHost(
   state: PersistedState,
-  extra: Pick<HostState, 'undo' | 'connections' | 'network'>,
+  extra: Pick<HostState, 'code' | 'undo' | 'connections' | 'network'>,
 ): HostState {
   return {
     serverTime: Date.now(),
@@ -76,5 +75,3 @@ export function toHost(
     ...extra,
   };
 }
-
-export type { NetworkInfo };

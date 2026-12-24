@@ -8,14 +8,14 @@ interface JoinInfo {
   hostQr: string;
 }
 
-function JoinCard() {
+function JoinCard({ code }: { code: string }) {
   const [info, setInfo] = useState<JoinInfo | null>(null);
   useEffect(() => {
-    fetch('/api/join')
+    fetch(`/api/join/${code}`)
       .then((r) => r.json())
       .then(setInfo)
       .catch(() => setInfo(null));
-  }, []);
+  }, [code]);
   if (!info) return null;
   return (
     <motion.div
@@ -31,16 +31,21 @@ function JoinCard() {
         <div className="font-display text-[30px] leading-tight text-gold-300">HOST CONTROLLER</div>
         <div className="mt-1 text-[18px] font-semibold text-white/85">I-scan gamit ang phone ng host</div>
         <div className="mt-2 break-all font-mono text-[17px] text-white/70">{info.hostUrl}</div>
+        <div className="mt-1 text-[18px] text-white/85">
+          Code: <b className="font-mono text-[26px] tracking-[0.2em] text-gold-200">{code}</b>
+        </div>
       </div>
     </motion.div>
   );
 }
 
 export default function Welcome({
+  code,
   eventTitle,
   familyName,
   showJoin,
 }: {
+  code: string;
   eventTitle: string;
   familyName: string;
   showJoin: boolean;
@@ -122,7 +127,7 @@ export default function Welcome({
         MALIGAYANG PASKO AT MANIGONG BAGONG TAON!
       </motion.div>
 
-      {showJoin && <JoinCard />}
+      {showJoin && <JoinCard code={code} />}
     </motion.div>
   );
 }

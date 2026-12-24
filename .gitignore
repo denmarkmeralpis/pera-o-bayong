@@ -1,7 +1,8 @@
 node_modules
 dist
-data/state.json
-data/state.json.tmp
+# Saved games (they contain host PINs) and uploaded files
+data/*
+!data/uploads
 data/uploads/*
 !data/uploads/.gitkeep
 .DS_Store
