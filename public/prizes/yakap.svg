@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="h" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#ff8a9a"/><stop offset="0.55" stop-color="#e8384f"/><stop offset="1" stop-color="#9b0a1f"/></radialGradient>
+    <linearGradient id="arm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6c79b"/><stop offset="1" stop-color="#d9a070"/></linearGradient>
+  </defs>
+  <path d="M200 350 C60 260 40 170 80 120 C120 70 180 90 200 135 C220 90 280 70 320 120 C360 170 340 260 200 350 Z" fill="url(#h)" stroke="#6d0a17" stroke-width="5"/>
+  <ellipse cx="135" cy="140" rx="28" ry="16" fill="#fff" opacity="0.45" transform="rotate(-30 135 140)"/>
+  <!-- hugging arms -->
+  <path d="M30 210 C70 250 140 270 190 250" stroke="#8a5a2a" stroke-width="40" fill="none" stroke-linecap="round"/>
+  <path d="M30 210 C70 250 140 270 190 250" stroke="url(#arm)" stroke-width="32" fill="none" stroke-linecap="round"/>
+  <path d="M370 210 C330 250 260 270 210 250" stroke="#8a5a2a" stroke-width="40" fill="none" stroke-linecap="round"/>
+  <path d="M370 210 C330 250 260 270 210 250" stroke="url(#arm)" stroke-width="32" fill="none" stroke-linecap="round"/>
+  <!-- sleeves (lola's floral duster) -->
+  <path d="M10 190 l40 -10 18 50 -40 16 z" fill="#9b6cd8" stroke="#4a2a7a" stroke-width="4"/>
+  <path d="M390 190 l-40 -10 -18 50 40 16 z" fill="#9b6cd8" stroke="#4a2a7a" stroke-width="4"/>
+  <circle cx="32" cy="200" r="5" fill="#ffd968"/><circle cx="46" cy="222" r="4" fill="#fff"/><circle cx="368" cy="200" r="5" fill="#ffd968"/><circle cx="354" cy="222" r="4" fill="#fff"/>
+  <g fill="#ff6b7d"><path d="M70 60 c-8 -14 -28 -6 -20 10 l20 18 20 -18 c8 -16 -12 -24 -20 -10z"/><path d="M335 55 c-6 -10 -20 -4 -15 7 l15 13 15 -13 c5 -11 -9 -17 -15 -7z"/><path d="M350 300 c-5 -8 -16 -3 -12 6 l12 10 12 -10 c4 -9 -7 -14 -12 -6z"/></g>
+</svg>

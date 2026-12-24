@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bag" x1="0" x2="1"><stop offset="0" stop-color="#b9874d"/><stop offset="0.5" stop-color="#d9a868"/><stop offset="1" stop-color="#a0723c"/></linearGradient>
+    <linearGradient id="bread" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0b860"/><stop offset="1" stop-color="#b06d22"/></linearGradient>
+  </defs>
+  <ellipse cx="200" cy="372" rx="140" ry="16" fill="#000" opacity="0.25"/>
+  <!-- leeks -->
+  <path d="M250 160 C260 100 280 60 300 30" stroke="#2bb673" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M262 160 C280 110 310 80 340 64" stroke="#13915a" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <!-- bottle -->
+  <rect x="150" y="70" width="40" height="40" rx="6" fill="#c8102e"/>
+  <path d="M142 110 h56 l8 40 v40 h-72 v-40 z" fill="#e8384f" stroke="#6d0a17" stroke-width="3"/>
+  <rect x="146" y="140" width="48" height="26" fill="#fff6d6"/>
+  <!-- bread -->
+  <g transform="rotate(-18 120 150)"><rect x="60" y="120" width="120" height="58" rx="28" fill="url(#bread)" stroke="#7a4210" stroke-width="3"/><path d="M85 132 l10 30 M115 130 l10 30 M145 130 l10 30" stroke="#ffe2a8" stroke-width="5" stroke-linecap="round"/></g>
+  <!-- can -->
+  <rect x="200" y="120" width="54" height="70" rx="6" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/><rect x="200" y="140" width="54" height="26" fill="#fde047"/>
+  <!-- bag -->
+  <path d="M70 170 H330 L312 360 Q310 372 298 372 H102 Q90 372 88 360 Z" fill="url(#bag)" stroke="#6b4310" stroke-width="4"/>
+  <path d="M70 170 H330 L326 196 H74 Z" fill="#c4914f" stroke="#6b4310" stroke-width="3"/>
+  <path d="M130 230 h140 v80 h-140 z" fill="#fff6d6" opacity="0.9" rx="10"/>
+  <text x="200" y="265" text-anchor="middle" font-family="Arial Black, Arial" font-size="26" fill="#8f0f20">GROCERY</text>
+  <text x="200" y="295" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#0a5535">PANG-NOCHE BUENA</text>
+</svg>

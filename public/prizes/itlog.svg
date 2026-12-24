@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="egg" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#fffaf0"/><stop offset="0.55" stop-color="#f3dcbc"/><stop offset="1" stop-color="#c99a6a"/></radialGradient>
+    <radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6cf" stop-opacity="0.9"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="200" cy="200" r="170" fill="url(#g)"/>
+  <!-- nest -->
+  <g stroke="#7a4a18" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M80 300 C120 350 280 350 320 300"/><path d="M90 290 C140 330 260 330 310 290"/><path d="M70 310 C140 370 260 370 330 310" stroke="#a0662a"/>
+    <path d="M100 320 L130 300 M150 335 L180 310 M220 335 L250 310 M270 325 L300 300" stroke="#c48a4a"/>
+  </g>
+  <ellipse cx="200" cy="200" rx="88" ry="112" fill="url(#egg)" stroke="#9b6e45" stroke-width="3"/>
+  <ellipse cx="170" cy="150" rx="18" ry="30" fill="#fff" opacity="0.7" transform="rotate(-20 170 150)"/>
+  <g fill="#fffbe0"><path d="M320 90 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/><path d="M80 110 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/></g>
+</svg>

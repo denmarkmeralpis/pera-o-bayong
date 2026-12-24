@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <pattern id="w" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#f7f3ea"/><path d="M0 5 H10 M5 0 V10" stroke="#e2dccb" stroke-width="2"/></pattern>
+    <linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/></linearGradient>
+  </defs>
+  <ellipse cx="200" cy="370" rx="150" ry="18" fill="#000" opacity="0.25"/>
+  <path d="M110 90 Q200 60 290 90 L300 120 Q330 250 310 350 Q200 380 90 350 Q70 250 100 120 Z" fill="url(#w)" stroke="#8a8170" stroke-width="4"/>
+  <path d="M110 90 Q200 60 290 90 L300 120 Q330 250 310 350 Q200 380 90 350 Q70 250 100 120 Z" fill="url(#s)"/>
+  <path d="M120 100 Q200 120 280 100" stroke="#c8102e" stroke-width="10" fill="none"/>
+  <path d="M150 70 Q200 40 250 70 L230 100 Q200 90 170 100 Z" fill="#f7f3ea" stroke="#8a8170" stroke-width="3"/>
+  <rect x="125" y="175" width="150" height="110" rx="14" fill="#0d6e44" stroke="#04281a" stroke-width="4"/>
+  <text x="200" y="225" text-anchor="middle" font-family="Arial Black, Arial" font-size="38" fill="#fff6d6">BIGAS</text>
+  <text x="200" y="265" text-anchor="middle" font-family="Arial Black, Arial" font-size="28" fill="#f5c542">1 KILO</text>
+  <g fill="#fffdf5" stroke="#c9c1ad" stroke-width="1.5">
+    <ellipse cx="70" cy="350" rx="6" ry="3" transform="rotate(20 70 350)"/><ellipse cx="85" cy="360" rx="6" ry="3"/><ellipse cx="330" cy="352" rx="6" ry="3" transform="rotate(-30 330 352)"/><ellipse cx="315" cy="365" rx="6" ry="3"/><ellipse cx="60" cy="365" rx="6" ry="3" transform="rotate(60 60 365)"/>
+  </g>
+</svg>

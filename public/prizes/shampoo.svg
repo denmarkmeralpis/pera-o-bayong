@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#2bd4c4"/><stop offset="0.5" stop-color="#14a89a"/><stop offset="1" stop-color="#0b6f66"/></linearGradient>
+    <radialGradient id="bub" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bfefff" stop-opacity="0.3"/></radialGradient>
+  </defs>
+  <ellipse cx="200" cy="360" rx="110" ry="14" fill="#000" opacity="0.25"/>
+  <g transform="rotate(-10 200 210)">
+    <path d="M110 70 h180 v280 h-180 z" fill="url(#p)" stroke="#06433d" stroke-width="4"/>
+    <path d="M110 70 l9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10" fill="#14a89a" stroke="#06433d" stroke-width="3"/>
+    <path d="M110 350 l9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10 9 10 9 -10" fill="#0b6f66" stroke="#06433d" stroke-width="3"/>
+    <rect x="130" y="150" width="140" height="70" rx="12" fill="#fff6d6"/>
+    <text x="200" y="196" text-anchor="middle" font-family="Arial Black, Arial" font-size="30" fill="#0b6f66">SHAMPOO</text>
+    <text x="200" y="260" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="#e6fffb">FRESH • 1 GAMIT</text>
+    <path d="M140 100 q60 -20 120 0" stroke="#e6fffb" stroke-width="6" fill="none" opacity="0.6"/>
+  </g>
+  <circle cx="320" cy="110" r="30" fill="url(#bub)" stroke="#9fe3ff" stroke-width="2"/>
+  <circle cx="80" cy="150" r="22" fill="url(#bub)" stroke="#9fe3ff" stroke-width="2"/>
+  <circle cx="340" cy="190" r="16" fill="url(#bub)" stroke="#9fe3ff" stroke-width="2"/>
+  <circle cx="70" cy="240" r="12" fill="url(#bub)" stroke="#9fe3ff" stroke-width="2"/>
+</svg>

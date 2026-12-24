@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <pattern id="st" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="40" height="40" fill="#fff"/><rect width="20" height="40" fill="#e8384f"/></pattern>
+    <radialGradient id="sh" cx="0.4" cy="0.3" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></radialGradient>
+  </defs>
+  <ellipse cx="200" cy="300" rx="150" ry="16" fill="#000" opacity="0.22"/>
+  <g transform="rotate(-12 200 200)">
+    <path d="M110 200 L30 140 Q20 200 30 260 Z" fill="#ffd968" stroke="#b5800d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M50 160 L95 195 M45 240 L95 205" stroke="#b5800d" stroke-width="3"/>
+    <path d="M290 200 L370 140 Q380 200 370 260 Z" fill="#ffd968" stroke="#b5800d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M350 160 L305 195 M355 240 L305 205" stroke="#b5800d" stroke-width="3"/>
+    <ellipse cx="200" cy="200" rx="100" ry="72" fill="url(#st)" stroke="#8f0f20" stroke-width="4"/>
+    <ellipse cx="200" cy="200" rx="100" ry="72" fill="url(#sh)"/>
+    <ellipse cx="165" cy="170" rx="30" ry="14" fill="#fff" opacity="0.6" transform="rotate(-20 165 170)"/>
+  </g>
+</svg>

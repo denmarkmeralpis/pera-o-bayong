@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="c" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff8e7"/><stop offset="1" stop-color="#f1e2bf"/></linearGradient>
+    <radialGradient id="star" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe8"/><stop offset="0.5" stop-color="#ffd968"/><stop offset="1" stop-color="#e0a91b"/></radialGradient>
+  </defs>
+  <ellipse cx="200" cy="372" rx="140" ry="14" fill="#000" opacity="0.22"/>
+  <g transform="rotate(-6 200 200)">
+    <rect x="70" y="40" width="260" height="320" rx="16" fill="url(#c)" stroke="#8f0f20" stroke-width="6"/>
+    <rect x="86" y="56" width="228" height="288" rx="10" fill="none" stroke="#13915a" stroke-width="4" stroke-dasharray="10 6"/>
+    <!-- parol -->
+    <g transform="translate(200 140)">
+      <circle r="58" fill="none" stroke="#e0a91b" stroke-width="5"/>
+      <polygon points="0,-55 13,-18 52,-17 21,6 32,44 0,22 -32,44 -21,6 -52,-17 -13,-18" fill="url(#star)" stroke="#b3152b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-14 58 q-6 30 -14 50 M0 58 v52 M14 58 q6 30 14 50" stroke="#b3152b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <text x="200" y="285" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="40" fill="#b3152b">Merry</text>
+    <text x="200" y="326" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="40" fill="#0a5535">Christmas!</text>
+    <g fill="#d6283f"><circle cx="100" cy="74" r="6"/><circle cx="300" cy="74" r="6"/><circle cx="100" cy="326" r="6"/><circle cx="300" cy="326" r="6"/></g>
+  </g>
+</svg>

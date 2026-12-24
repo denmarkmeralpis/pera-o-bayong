@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="tin" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset="0.5" stop-color="#b8bcc4"/><stop offset="1" stop-color="#7c818a"/></linearGradient>
+    <linearGradient id="lab" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff4a5f"/><stop offset="1" stop-color="#a50f24"/></linearGradient>
+  </defs>
+  <ellipse cx="200" cy="330" rx="160" ry="22" fill="#000" opacity="0.25"/>
+  <ellipse cx="200" cy="270" rx="160" ry="70" fill="url(#tin)" stroke="#5a5f66" stroke-width="4"/>
+  <path d="M40 200 V270 A160 70 0 0 0 360 270 V200" fill="url(#lab)" stroke="#5c0612" stroke-width="4"/>
+  <ellipse cx="200" cy="200" rx="160" ry="70" fill="url(#tin)" stroke="#5a5f66" stroke-width="4"/>
+  <ellipse cx="200" cy="200" rx="140" ry="58" fill="none" stroke="#8a8f97" stroke-width="3"/>
+  <!-- pull tab -->
+  <circle cx="330" cy="200" r="16" fill="none" stroke="#6b7078" stroke-width="6"/>
+  <!-- fish on lid -->
+  <g transform="translate(200 198)">
+    <path d="M-80 0 C-40 -36 40 -36 70 0 C40 36 -40 36 -80 0 Z" fill="#7fa7c9" stroke="#2c4a66" stroke-width="3"/>
+    <path d="M70 0 L105 -24 L98 0 L105 24 Z" fill="#7fa7c9" stroke="#2c4a66" stroke-width="3"/>
+    <circle cx="-52" cy="-6" r="6" fill="#fff"/><circle cx="-52" cy="-6" r="3" fill="#000"/>
+    <path d="M-30 -14 q10 14 0 28 M0 -18 q10 18 0 36 M30 -14 q10 14 0 28" stroke="#2c4a66" stroke-width="2.5" fill="none"/>
+  </g>
+  <text x="200" y="300" text-anchor="middle" font-family="Arial Black, Arial" font-size="34" fill="#fff6d6" letter-spacing="3">SARDINAS</text>
+</svg>
