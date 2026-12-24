@@ -1,0 +1,10 @@
+.git
+.github
+.dockerignore
+Dockerfile
+README.md
+node_modules
+dist
+# Saved game (contains the host PIN) and uploaded files
+data
+.DS_Store
